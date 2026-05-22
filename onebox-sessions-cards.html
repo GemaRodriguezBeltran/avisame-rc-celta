@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sesiones - RC Celta</title>
+    <style>
+        :root {
+            --celta-sky: #7AB1D9;
+            --celta-navy: #0A2240;
+            --celta-red: #E4002B;
+            --bg: #F4F6F8;
+            --card-bg: #ffffff;
+            --green: #2E8B57;
+            --amber: #D89A1F;
+            --red: #C42B2B;
+            --muted: #6C7884;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--celta-navy);
+            background: var(--bg);
+            line-height: 1.5;
+        }
+        header.topbar {
+            background: var(--celta-sky);
+            color: #ffffff;
+            padding: 1.25rem 1rem 1.4rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        header.topbar h1 {
+            margin: 0 0 0.85rem;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+        #search {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 480px;
+            padding: 0.65rem 0.9rem;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 4px;
+            color: var(--celta-navy);
+            background: #ffffff;
+        }
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+        #status {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin: 0 0 1rem;
+        }
+        #cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+        .card-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: #d8dee5;
+            display: block;
+        }
+        .card-image-fallback {
+            width: 100%;
+            height: 160px;
+            background: var(--celta-sky);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 0 1rem;
+            text-align: center;
+        }
+        .card-body {
+            padding: 1rem 1.1rem 1.1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .card-title {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--celta-navy);
+        }
+        .card-subtitle {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .card-meta {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--celta-navy);
+        }
+        .card-seats {
+            margin: 0;
+            margin-top: auto;
+            padding-top: 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .availability-green .dot { background: var(--green); }
+        .availability-amber .dot { background: var(--amber); }
+        .availability-red   .dot { background: var(--red); }
+        .availability-green .seats-label { color: var(--green); }
+        .availability-amber .seats-label { color: var(--amber); }
+        .availability-red   .seats-label { color: var(--red); }
+        #empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 3rem 1rem;
+        }
+        @media (max-width: 480px) {
+            #cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <h1>Sesiones disponibles</h1>
+        <input id="search" type="search" placeholder="Buscar por partido o estadio..." autocomplete="off">
+    </header>
+    <main>
+        <p id="status">Cargando sesiones...</p>
+        <div id="cards"></div>
+        <p id="empty" hidden>No hay sesiones que coincidan.</p>
+    </main>
+    <script>
+        const cardsEl  = document.getElementById('cards');
+        const emptyEl  = document.getElementById('empty');
+        const searchEl = document.getElementById('search');
+        const statusEl = document.getElementById('status');
+
+        let allSessions = [];
+
+        const dateFmt = new Intl.DateTimeFormat('es-ES', {
+            year: 'numeric', month: 'short', day: '2-digit',
+            hour: '2-digit', minute: '2-digit'
+        });
+        const intFmt   = new Intl.NumberFormat('es-ES');
+        const moneyFmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+        }
+
+        function classifyAvailability(s) {
+            if (s.soldOut || s.seatsAvailable === 0) return 'red';
+            if (!s.seatsTotal) return 'amber';
+            const ratio = s.seatsAvailable / s.seatsTotal;
+            if (ratio >= 0.5)  return 'green';
+            if (ratio >= 0.15) return 'amber';
+            return 'red';
+        }
+
+        function formatDate(iso) {
+            if (!iso) return 'Fecha por confirmar';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return iso;
+            return dateFmt.format(d);
+        }
+
+        function formatVenue(s) {
+            return [s.venue, s.city].filter(Boolean).join(', ') || 'Estadio por confirmar';
+        }
+
+        function formatPrice(s) {
+            if (s.priceMin == null || s.priceMax == null) return 'Precio por confirmar';
+            if (s.priceMin === s.priceMax) return moneyFmt.format(s.priceMin);
+            return moneyFmt.format(s.priceMin) + ' - ' + moneyFmt.format(s.priceMax);
+        }
+
+        function formatSeats(s) {
+            if (s.soldOut) return 'Agotadas';
+            if (!s.seatsTotal) return 'Aforo no informado';
+            return intFmt.format(s.seatsAvailable) + ' / ' + intFmt.format(s.seatsTotal) + ' libres';
+        }
+
+        function renderCard(s) {
+            const cls   = classifyAvailability(s);
+            const title = escapeHtml(s.title || 'Sin titulo');
+            const image = s.image
+                ? '<img class="card-image" src="' + escapeHtml(s.image) + '" alt="' + title + '" loading="lazy">'
+                : '<div class="card-image-fallback">' + title + '</div>';
+            const subtitle = s.subtitle
+                ? '<p class="card-subtitle">' + escapeHtml(s.subtitle) + '</p>'
+                : '';
+            return (
+                '<article class="card availability-' + cls + '">' +
+                    image +
+                    '<div class="card-body">' +
+                        '<h2 class="card-title">' + title + '</h2>' +
+                        subtitle +
+                        '<p class="card-meta">' + escapeHtml(formatVenue(s)) + '</p>' +
+                        '<p class="card-meta">' + escapeHtml(formatDate(s.date)) + '</p>' +
+                        '<p class="card-meta">' + escapeHtml(formatPrice(s)) + '</p>' +
+                        '<p class="card-seats">' +
+                            '<span class="dot"></span>' +
+                            '<span class="seats-label">' + escapeHtml(formatSeats(s)) + '</span>' +
+                        '</p>' +
+                    '</div>' +
+                '</article>'
+            );
+        }
+
+        function render(list) {
+            cardsEl.innerHTML = list.map(renderCard).join('');
+            emptyEl.hidden = list.length > 0;
+            const total = allSessions.length;
+            statusEl.textContent = list.length === total
+                ? total + ' sesiones'
+                : list.length + ' de ' + total + ' sesiones';
+        }
+
+        function filterSessions(query) {
+            const q = query.trim().toLowerCase();
+            if (!q) return allSessions;
+            return allSessions.filter(s => {
+                const haystack = [s.title, s.subtitle, s.venue, s.city]
+                    .filter(Boolean).join(' ').toLowerCase();
+                return haystack.includes(q);
+            });
+        }
+
+        searchEl.addEventListener('input', () => render(filterSessions(searchEl.value)));
+
+        fetch('sessions.json')
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(data => {
+                allSessions = Array.isArray(data) ? data : [];
+                render(allSessions);
+            })
+            .catch(err => {
+                statusEl.textContent = 'Error cargando sesiones: ' + err.message
+                    + '. Asegurate de servir esta pagina por HTTP (no file://) y de haber generado sessions.json.';
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONEBOX API - Reference</title>
+<style>
+:root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --code: #0a0e14;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --dim: #6e7681;
+    --accent: #7AB1D9;
+    --green: #3fb950;
+    --orange: #f0883e;
+    --blue: #58a6ff;
+    --yellow: #f2cc60;
+    --red: #f85149;
+    --purple: #d2a8ff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+}
+.topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    background: var(--card);
+}
+.topbar h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+.topbar h1 .accent { color: var(--accent); }
+.topbar .subtitle {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 2.5rem;
+}
+.sidebar {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+}
+.sidebar h3 {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+.sidebar nav a {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+    padding: 0.45rem 0;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.15s;
+}
+.sidebar nav a:hover { color: var(--accent); }
+.notice {
+    background: rgba(122,177,217,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.85rem 1rem;
+    margin: 0 0 2.5rem;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.88rem;
+}
+.notice strong { color: var(--accent); }
+.endpoint {
+    margin: 0 0 4rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--border);
+}
+.endpoint:last-child { border-bottom: none; }
+.endpoint-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+    flex-wrap: wrap;
+}
+.method {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.method-post { background: rgba(240,136,62,0.13); color: var(--orange); border: 1px solid rgba(240,136,62,0.4); }
+.method-get  { background: rgba(63,185,80,0.13);  color: var(--green);  border: 1px solid rgba(63,185,80,0.4); }
+.endpoint-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text);
+    font-size: 0.92rem;
+    background: var(--code);
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    word-break: break-all;
+}
+.endpoint h2 {
+    margin: 0.5rem 0 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.endpoint > p.desc {
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+    max-width: 720px;
+}
+.params {
+    margin: 1.5rem 0;
+}
+.params h3 {
+    color: var(--muted);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    margin: 0 0 0.6rem;
+}
+.params table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 0.88rem;
+}
+.params th, .params td {
+    padding: 0.6rem 0.85rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+.params tr:last-child td { border-bottom: none; }
+.params th {
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.02);
+}
+.params .pname { font-family: ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+.params .ptype { font-family: ui-monospace, monospace; color: var(--purple); font-size: 0.83rem; white-space: nowrap; }
+.params .preq  { color: var(--orange); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+.pane {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.pane-header {
+    padding: 0.55rem 0.95rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.status {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: ui-monospace, monospace;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.status-2xx { background: rgba(63,185,80,0.15); color: var(--green); }
+.status-4xx, .status-5xx { background: rgba(248,81,73,0.15); color: var(--red); }
+.pane pre {
+    margin: 0;
+    padding: 1rem;
+    background: var(--code);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+    flex: 1;
+    color: var(--text);
+}
+.trunc-note {
+    color: var(--dim);
+    font-style: italic;
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+    background: var(--code);
+    border-top: 1px solid var(--border);
+}
+.json-key     { color: var(--blue); }
+.json-string  { color: var(--yellow); }
+.json-number  { color: var(--purple); }
+.json-literal { color: var(--orange); }
+.bash-cmd     { color: var(--green); font-weight: 600; }
+.bash-flag    { color: var(--blue); }
+.bash-string  { color: var(--yellow); }
+.bash-url     { color: var(--accent); }
+.redacted     { color: var(--red); font-weight: 600; }
+@media (max-width: 880px) {
+    .container { grid-template-columns: 1fr; padding: 1rem; gap: 1rem; }
+    .sidebar { position: static; }
+    .pair { grid-template-columns: 1fr; }
+    .pane pre { font-size: 0.78rem; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+    <h1><span class="accent">ONEBOX</span> API &middot; Reference</h1>
+    <p class="subtitle">RC Celta Avisame project &middot; the three calls we use end-to-end</p>
+</div>
+<div class="container">
+    <aside class="sidebar">
+        <h3>Endpoints</h3>
+        <nav>
+            <a href="#auth">1. Authentication</a>
+            <a href="#sessions">2. List sessions</a>
+            <a href="#availability">3. Seat availability</a>
+        </nav>
+    </aside>
+    <main>
+        <p class="notice"><strong>Note.</strong> Every example below is a live captured call. All real secrets (<code>client_secret</code>, <code>access_token</code>, <code>jti</code>, <code>authInfo</code>) have been replaced with <span class="redacted">***REDACTED***</span> so this page is safe to share.</p>
+
+        <section id="auth" class="endpoint">
+            <div class="endpoint-meta">
+                <span class="method method-post">POST</span>
+                <code class="endpoint-path">https://api.oneboxtds.net/oauth/token</code>
+            </div>
+            <h2>1. Authentication</h2>
+            <p class="desc">Exchange the channel's client credentials for an OAuth2 bearer access token. The token expires in 12 hours and must be sent on every subsequent call as <code>Authorization: Bearer &#123;token&#125;</code>. Cache it; do not ask for a new token on every request.</p>
+
+            <div class="params">
+                <h3>Body parameters (form-urlencoded)</h3>
+                <table>
+                    <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pname">grant_type</td><td class="ptype">string</td><td class="preq">required</td><td>Always <code>client_credentials</code>.</td></tr>
+                        <tr><td class="pname">channel_id</td><td class="ptype">string</td><td class="preq">required</td><td>Tenant identifier provided by ONEBOX.</td></tr>
+                        <tr><td class="pname">client_id</td><td class="ptype">string</td><td class="preq">required</td><td>OAuth client name. For this project: <code>seller-channel-client</code>.</td></tr>
+                        <tr><td class="pname">client_secret</td><td class="ptype">string</td><td class="preq">required</td><td>Client secret. Stored in <code>.env</code>, never committed.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pair">
+                <div class="pane">
+                    <div class="pane-header"><span>Request</span></div>
+                    <pre><code class="lang-bash">curl -X POST 'https://api.oneboxtds.net/oauth/token' \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'grant_type=client_credentials' \
+  -d 'channel_id=2287' \
+  -d 'client_id=seller-channel-client' \
+  -d 'client_secret=***REDACTED***'</code></pre>
+                </div>
+                <div class="pane">
+                    <div class="pane-header"><span>Response</span><span class="status status-2xx">200 OK</span></div>
+                    <pre><code class="lang-json">{
+    "access_token":  "***REDACTED***",
+    "token_type":  "bearer",
+    "expires_in":  43200,
+    "scope":  "api-channels-all api-distribution-all api-catalog-all api-external-all api-gateway api-customers-mgmt-all api-orders-mgmt-all",
+    "authInfo":  "***REDACTED***",
+    "jti":  "***REDACTED***"
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="sessions" class="endpoint">
+            <div class="endpoint-meta">
+                <span class="method method-get">GET</span>
+                <code class="endpoint-path">https://api.oneboxtds.net/catalog-api/v1/sessions</code>
+            </div>
+            <h2>2. List sessions</h2>
+            <p class="desc">Returns every session (match) configured on the channel: venue, date, price range, sale flags, and per-price-type seat availability inline. Used by <code>generate-sessions-cards.ps1</code> to populate the cards page; also the source of truth for the Mailchimp signup form's grada dropdown.</p>
+
+            <div class="params">
+                <h3>Headers</h3>
+                <table>
+                    <thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pname">Authorization</td><td class="preq">required</td><td><code>Bearer &#123;access_token&#125;</code> from call 1.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pair">
+                <div class="pane">
+                    <div class="pane-header"><span>Request</span></div>
+                    <pre><code class="lang-bash">curl -X GET 'https://api.oneboxtds.net/catalog-api/v1/sessions' \
+  -H 'Authorization: Bearer ***REDACTED***'</code></pre>
+                </div>
+                <div class="pane">
+                    <div class="pane-header"><span>Response</span><span class="status status-2xx">200 OK</span></div>
+                    <pre><code class="lang-json">{
+    "metadata":  {
+                     "limit":  100,
+                     "total":  21,
+                     "offset":  0
+                 },
+    "data":  [
+                 {
+                     "id":  240895,
+                     "name":  "NUMERADO",
+                     "type":  "SESSION",
+                     "event":  {
+                                   "id":  4587,
+                                   "name":  "* API NUMBERED EVENT",
+                                   "texts":  {
+                                                 "title":  {
+                                                               "en-US":  "",
+                                                               "es-ES":  "NUMERADO"
+                                                           },
+                                                 "subtitle":  {
+                                                                  "en-US":  "2019 TOUR",
+                                                                  "es-ES":  "GIRA 2019"
+                                                              },
+                                                 "description_short":  {
+                                                                           "en-US":  "",
+                                                                           "es-ES":  "\u003cp align=\"LEFT\"\u003eDescripciÃ³n corta Ã±.`+^\u0027w8rqwht\u0027 Ã\u0027 ?\u003c/p\u003e"
+                                                                       },
+                                                 "description_long":  {
+                                                                          "en-US":  "",
+                                                                          "es-ES":  "\u003cp align=\"LEFT\"\u003eHola quÃ© tal\u003c/p\u003e"
+                                                                      }
+                                             },
+                                   "images":  {
+                                                  "main":  {
+                                                               "ca-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/227979_960659_1739951059076.jpg",
+                                                               "en-US":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/227980_58049_1739951083388.jpg"
+                                                           },
+                                                  "landscape":  [
+                                                                    {
+                                                                        "ca-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/227978_229889_1739951049414.jpg",
+                                                                        "en-US":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/175305_929464_1739951074835.jpg",
+                                                                        "es-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/175304_477248_1739950985999.jpg"
+                                                                    },
+                                                                    {
+                                                                        "es-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/180286_975641_1634211928728.jpg"
+                                                                    }
+                                                                ]
+                                              },
+                                   "default_language":  "es_ES"
+                               },
+                     "venue":  {
+                                   "id":  14,
+                                   "name":  "Estadio Saprissa",
+                                   "location":  {
+                                                    "address":  "Passeig OlÃ­mpic, 5-7",
+                                                    "city":  "Barcelona",
+                                                    "country":  {
+                                                                    "code":  "ES",
+                                                                    "name":  "EspaÃ±a"
+                                                                },
+                                                    "postal_code":  "08038",
+                                                    "country_subdivision":  {
+                                                                                "code":  "ES-B",
+                                                                                "name":  "Barcelona"
+                                                                            },
+                                                    "time_zone":  "Europe/Berlin"
+                                                },
+                                   "image":  "https://s3.amazonaws.com/onebox-repository/pre/1/60/recinto/14/logo/163359_1384427750832.jpg",
+                                   "graphic":  true,
+                                   "check_orphan_seats":  false
+                               },
+                     "date":  {
+                                  "start":  "2020-02-12T21:00:00+01:00",
+                                  "end":  "2027-02-06T21:00:00+01:00",
+                                  "sale_start":  "2019-05-10T10:00:00+02:00",
+                                  "sale_end":  "2027-02-06T21:00:00+01:00",
+                                  "booking_start":  "2019-11-30T23:00:00Z",
+                                  "booking_end":  "2025-02-01T20:00:00Z",
+                                  "start_unconfirmed":  false
+                              },
+                     "texts":  {
+                                   "title":  {
+                                                 "es-ES":  "numerado"
+                                             },
+                                   "description":  {
+                                                       "es-ES":  "\u003cp\u003edescripcion\u003c/p\u003e"
+                                                   }
+                               },
+                     "images":  {
+                                    "landscape":  [
+                                                      {
+                                                          "ca-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/227978_229889_1739951049414.jpg",
+                                                          "en-US":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/175305_929464_1739951074835.jpg",
+                                                          "es-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/175304_477248_1739950985999.jpg"
+                                                      },
+                                                      {
+                                                          "es-ES":  "https://s3.amazonaws.com/onebox-repository/pre/1/657/evento/4587/180286_975641_1634211928728.jpg"
+                                                      }
+                                                  ]
+                                },
+                     "price":  {
+                                   "min":  {
+                                               "value":  10,
+                                               "surcharge":  {
+                                                                 "promoter":  4,
+                                                                 "channel":  0
+                                                             }
+                                           },
+                                   "max":  {
+                                               "value":  50,
+                                               "surcharge":  {
+                                                                 "promoter":  4,
+                                                                 "channel":  0
+                                                             }
+                                           },
+                                   "taxes":  {
+                                                 "tickets":  [
+                                                                 {
+                                                                     "id":  22,
+                                                                     "name":  "IVA 6,5%",
+                                                                     "value":  6.5
+                                                                 }
+                                                             ],
+                                                 "surcharges":  [
+                                                                    {
+                                                                        "id":  22,
+                                                                        "name":  "IVA 6,5%",
+                                                                        "value":  6.5,
+                                                                        "applies_to":  [
+                                                                                           "PROMOTER",
+                                                                                           "SECONDARY_MARKET_PROMOTER",
+                                                                                           "CHANNEL",
+                                                                                           "SECONDARY_MARKET_CHANNEL"
+                                                                                       ]
+                                                                    }
+                                                                ]
+                                             },
+                                   "min_promoted":  {
+                                                        "value":  7,
+                                                        "surcharge":  {
+                                                                          "promoter":  4,
+                                                                          "channel":  0
+                                                                      },
+                                                        "original_price":  10,
+                                                        "variation":  {
+                                                                          "type":  "PERCENTAGE",
+                                                                          "value":  30
+                                                                      }
+                                                    },
+                                   "min_net":  {
+                                                   "value":  9.39,
+                                                   "surcharge":  {
+                                                                     "promoter":  3.76,
+                                                                     "channel":  0
+                                                                 }
+                                               },
+                                   "min_net_promoted":  {
+                                                            "value":  6.57,
+                                                            "surcharge":  {
+                                                                              "promoter":  3.76,
+                                                                              "channel":  0
+                                                                          },
+                                                            "original_price":  9.39,
+                                                            "variation":  {
+                                                                              "type":  "PERCENTAGE",
+                                                                              "value":  30
+                                                                          }
+                                                        },
+                                   "max_net":  {
+                                                   "value":  46.95,
+                                                   "surcharge":  {
+                                                                     "promoter":  3.76,
+                                                                     "channel":  0
+                                                                 }
+                                               },
+                                   "min_final":  {
+                                                     "value":  10,
+                                                     "surcharge":  {
+                                                                       "promoter":  4,
+                                                                       "channel":  0
+                                                                   }
+                                                 },
+                                   "max_final":  {
+                                                     "value":  50,
+                                                     "surcharge":  {
+                                                                       "promoter":  4,
+                                                                       "channel":  0
+                                                                   }
+                                                 },
+                                   "min_final_promoted":  {
+                                                              "value":  7,
+                                                              "surcharge":  {
+                                                                                "promoter":  4,
+                                                                                "channel":  0
+                                                                            },
+                                                              "original_price":  10,
+                                                              "variation":  {
+                                                                                "type":  "PERCENTAGE",
+                                                                                "value":  30
+                                                                            }
+                                                          }
+                               },
+                     "availability":  {
+                                          "price_types":  [
+                                                              {
+                                                                  "id":  32713,
+                                                                  "name":  "PISTA",
+                                                                  "availability":  {
+                                                                                       "type":  "BOUNDED",
+                                                                                       "total":  340,
+                                                                                       "available":  199
+                                                                                   }
+                                                              },
+                                                              {
+                                                                  "id":  32714,
+                                                                  "name":  "VIP",
+                                                                  "availability":  {
+                                                                                       "type":  "BOUNDED",
+                                                                                       "total":  2176,
+                                                                                       "available":  2086
+                                                                                   }
+                                                              },
+                                                              {
+                                                                  "id":  32715,
+                                                                  "name":  "PISO 1",
+                                                                  "availability":  {
+                                                                                       "type":  "BOUNDED",
+                                                                                       "total":  4625,
+                                                                                       "available":  4442
+                                                                                   }
+                                                              },
+                                                              {
+                                                                  "id":  32716,
+                                                                  "name":  "PISO 2",
+                                                                  "availability":  {
+                                                                                       "type":  "BOUNDED",
+                                                                                       "total":  5422,
+                                                                                       "available":  5269
+                                                                                   }
+                                                              },
+                                                              {
+                                                                  "id":  32717,
+                                                                  "name":  "PISO 3",
+                                                                  "availability":  {
+                                                                                       "type":  "BOUNDED",
+                                                                                       "total":  2396,
+                                                                                       "available":  2376
+                                                                                   }
+                                                              }
+                                                          ]
+                                      },
+                     "for_sale":  true,
+                     "on_sale":  true,
+                     "sold_out":  false,
+                     "rates":  [
+                                   {
+                                       "id":  6242,
+                                       "name":  "Junior",
+                                       "default":  false
+                                   },
+                                   {
+                                       "id":  6238,
+                                       "name":  "General",
+                                       "default":  true
+                                   }
+                               ]
+                 }
+             ]
+}</code></pre>
+                    <div class="trunc-note">Truncated to first session of 21 for readability.</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="availability" class="endpoint">
+            <div class="endpoint-meta">
+                <span class="method method-get">GET</span>
+                <code class="endpoint-path">https://api.oneboxtds.net/catalog-api/v1/sessions/{sessionId}/availability</code>
+            </div>
+            <h2>3. Seat availability</h2>
+            <p class="desc">Granular per-sector (per-grada) availability for a single session. Use this when the alert workflow needs to verify that a particular grada (e.g. "Marcador") still has free seats before triggering a Mailchimp campaign for fans subscribed to that grada.</p>
+
+            <div class="params">
+                <h3>Path parameters</h3>
+                <table>
+                    <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pname">sessionId</td><td class="ptype">integer</td><td class="preq">required</td><td>Session ID from call 2 (<code>data[].id</code>).</td></tr>
+                    </tbody>
+                </table>
+                <h3 style="margin-top:1.25rem">Headers</h3>
+                <table>
+                    <thead><tr><th>Name</th><th>Required</th><th>Description</th></tr></thead>
+                    <tbody>
+                        <tr><td class="pname">Authorization</td><td class="preq">required</td><td><code>Bearer &#123;access_token&#125;</code> from call 1.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pair">
+                <div class="pane">
+                    <div class="pane-header"><span>Request</span></div>
+                    <pre><code class="lang-bash">curl -X GET 'https://api.oneboxtds.net/catalog-api/v1/sessions/240895/availability' \
+  -H 'Authorization: Bearer ***REDACTED***'</code></pre>
+                </div>
+                <div class="pane">
+                    <div class="pane-header"><span>Response</span><span class="status status-2xx">200 OK</span></div>
+                    <pre><code class="lang-json">{
+    "id":  240895,
+    "name":  "NUMERADO",
+    "availability":  {
+                         "type":  "BOUNDED",
+                         "total":  14786,
+                         "available":  14372
+                     },
+    "price_types":  [
+                        {
+                            "id":  32713,
+                            "name":  "PISTA",
+                            "availability":  {
+                                                 "type":  "BOUNDED",
+                                                 "total":  290,
+                                                 "available":  199
+                                             },
+                            "texts":  {
+                                          "name":  {
+                                                       "en-US":  "PISTA ING",
+                                                       "es-ES":  "PISTA CAST"
+                                                   },
+                                          "description":  {
+                                                              "en-US":  "\u003cp\u003ePISTA ING DESC\u003c/p\u003e",
+                                                              "es-ES":  "\u003cp\u003ePISTA CAST DESC\u003c/p\u003e"
+                                                          }
+                                      },
+                            "ui_settings":  {
+                                                "order":  2,
+                                                "color":  "#9E4500"
+                                            },
+                            "code":  "ZP1"
+                        },
+                        {
+                            "id":  32714,
+                            "name":  "VIP",
+                            "availability":  {
+                                                 "type":  "BOUNDED",
+                                                 "total":  1616,
+                                                 "available":  1526
+                                             },
+                            "ui_settings":  {
+                                                "order":  1,
+                                                "color":  "#FF9966"
+                                            },
+                            "code":  "VIP"
+                        },
+                        {
+                            "id":  32715,
+                            "name":  "PISO 1",
+                            "availability":  {
+                                                 "type":  "BOUNDED",
+                                                 "total":  3098,
+                                                 "available":  2915
+                                             },
+                            "ui_settings":  {
+                                                "order":  3,
+                                                "color":  "#FF6600"
+                                            },
+                            "code":  "PISO 1"
+                        },
+                        {
+                            "id":  32716,
+                            "name":  "PISO 2",
+                            "availability":  {
+                                                 "type":  "BOUNDED",
+                                                 "total":  3973,
+                                                 "available":  3945
+                                             },
+                            "ui_settings":  {
+                                                "order":  4,
+                                                "color":  "#0099FF"
+                                            },
+                            "code":  "PISO 2"
+                        },
+                        {
+                            "id":  32717,
+                            "name":  "PISO 3",
+                            "availability":  {
+                                                 "type":  "BOUNDED",
+                                                 "total":  1724,
+                                                 "available":  1704
+                                             },
+                            "ui_settings":  {
+                                                "order":  5,
+                                                "color":  "#0033CC"
+                                            },
+                            "code":  "PISO 3"
+                        }
+                    ],
+    "sectors":  [
+                    {
+                        "id":  224515,
+                        "name":  "Sector 316",
+                        "code":  "Sector 316",
+                        "price_types":  [
+                                            {
+                                                "id":  32717,
+                                                "name":  "PISO 3",
+                                                "availability":  {
+                                                                     "type":  "BOUNDED",
+                                                                     "total":  88,
+                                                                     "available":  83
+                                                                 }
+                                            }
+                                        ]
+                    },
+                    "... (further sectors truncated)"
+                ]
+}</code></pre>
+                    <div class="trunc-note">Sectors array truncated for readability.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+function highlightJson(el) {
+    const text = el.textContent;
+    const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const highlighted = escaped.replace(
+        /("(?:\\.|[^"\\])*"\s*:)|("(?:\\.|[^"\\])*")|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(\btrue\b|\bfalse\b|\bnull\b)/g,
+        function(m, key, str, num, lit) {
+            if (key) return '<span class="json-key">' + key + '</span>';
+            if (str) {
+                if (m.indexOf('***REDACTED***') !== -1) {
+                    return '<span class="json-string redacted">' + m + '</span>';
+                }
+                return '<span class="json-string">' + str + '</span>';
+            }
+            if (num) return '<span class="json-number">' + num + '</span>';
+            if (lit) return '<span class="json-literal">' + lit + '</span>';
+            return m;
+        }
+    );
+    el.innerHTML = highlighted;
+}
+function highlightBash(el) {
+    let text = el.textContent;
+    text = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    text = text.replace(/('[^']*')/g, function(m) {
+        if (m.indexOf('***REDACTED***') !== -1) {
+            return '<span class="bash-string redacted">' + m + '</span>';
+        }
+        return '<span class="bash-string">' + m + '</span>';
+    });
+    text = text.replace(/(^|\s)(curl)(\s)/g, '$1<span class="bash-cmd">$2</span>$3');
+    text = text.replace(/(\s)(-{1,2}[A-Za-z][\w-]*)/g, '$1<span class="bash-flag">$2</span>');
+    el.innerHTML = text;
+}
+document.querySelectorAll('code.lang-json').forEach(highlightJson);
+document.querySelectorAll('code.lang-bash').forEach(highlightBash);
+document.querySelectorAll('.trunc-note').forEach(function(el) {
+    if (!el.textContent.trim()) el.style.display = 'none';
+});
+</script>
+</body>
+</html>
