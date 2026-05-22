@@ -340,20 +340,128 @@
         footer {
             background: var(--celta-navy);
             color: rgba(255, 255, 255, 0.7);
-            padding: 1.5rem;
-            text-align: center;
+            padding: 2rem 1.5rem 1.25rem;
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
+        .footer-inner {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.4rem;
+            justify-content: center;
+            margin-bottom: 1.1rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
             font-size: 0.82rem;
         }
 
-        footer a {
-            color: rgba(255, 255, 255, 0.85);
-            text-decoration: none;
-            margin-left: 1rem;
-        }
-
-        footer a:hover {
+        .footer-links a:hover {
             color: #ffffff;
             text-decoration: underline;
+        }
+
+        .footer-controller {
+            text-align: center;
+            margin: 0 auto 0.85rem;
+            max-width: 720px;
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-controller a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: underline;
+        }
+
+        .footer-copyright {
+            text-align: center;
+            margin: 0;
+            font-size: 0.76rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .cookie-banner {
+            position: fixed;
+            left: 1rem;
+            right: 1rem;
+            bottom: 1rem;
+            max-width: 720px;
+            margin: 0 auto;
+            background: #ffffff;
+            color: var(--celta-navy);
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(10, 31, 61, 0.25);
+            padding: 1.1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+            z-index: 50;
+            font-size: 0.88rem;
+        }
+
+        .cookie-banner[hidden] { display: none; }
+
+        .cookie-banner-text {
+            flex: 1 1 280px;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .cookie-banner-text a {
+            color: var(--celta-sky-dark);
+            text-decoration: underline;
+        }
+
+        .cookie-banner-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .cookie-btn {
+            font: inherit;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0.6rem 1rem;
+            border-radius: 2px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: inherit;
+        }
+
+        .cookie-btn-secondary {
+            background: transparent;
+            color: var(--celta-navy);
+            border-color: var(--border);
+        }
+
+        .cookie-btn-secondary:hover {
+            border-color: var(--celta-navy);
+        }
+
+        .cookie-btn-primary {
+            background: var(--celta-red);
+            color: #ffffff;
+            border-color: var(--celta-red);
+        }
+
+        .cookie-btn-primary:hover {
+            background: var(--celta-red-dark);
+            border-color: var(--celta-red-dark);
         }
 
         @media (max-width: 600px) {
@@ -549,9 +657,36 @@
     </main>
 
     <footer>
-        <span>&copy; RC Celta · Aviso de entradas</span>
-        <a href="#">Política de privacidad</a>
+        <div class="footer-inner">
+            <nav class="footer-links" aria-label="Enlaces legales">
+                <a href="https://rccelta.es/aviso-legal/" target="_blank" rel="noopener">Aviso legal y Condiciones de Uso</a>
+                <a href="https://rccelta.es/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a>
+                <a href="https://rccelta.es/politica-de-cookies/" target="_blank" rel="noopener">Política de cookies</a>
+                <a href="https://rccelta.es/contacto/" target="_blank" rel="noopener">Contacto</a>
+            </nav>
+            <p class="footer-controller">
+                Responsable del tratamiento: <strong>Real Club Celta de Vigo, S.A.D.</strong> &middot;
+                Estadio de Balaídos, Príncipe Felipe s/n, 36210 Vigo, España.
+                Tus datos se tratan para enviarte avisos sobre la disponibilidad de entradas y se conservan mientras
+                mantengas tu suscripción activa. Puedes ejercer tus derechos de acceso, rectificación, supresión,
+                limitación, portabilidad y oposición escribiendo a <a href="mailto:dpo@rccelta.es">dpo@rccelta.es</a>.
+                Más información en nuestra <a href="https://rccelta.es/politica-de-privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.
+            </p>
+            <p class="footer-copyright">&copy; 2026 Real Club Celta de Vigo, S.A.D. Todos los derechos reservados.</p>
+        </div>
     </footer>
+
+    <div id="cookie-banner" class="cookie-banner" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
+        <p class="cookie-banner-text">
+            Usamos cookies propias y de terceros para mejorar la experiencia y analizar el uso del sitio. Puedes aceptar
+            todas, rechazarlas o conocer más en nuestra
+            <a href="https://rccelta.es/politica-de-cookies/" target="_blank" rel="noopener">Política de cookies</a>.
+        </p>
+        <div class="cookie-banner-actions">
+            <button type="button" id="cookie-reject" class="cookie-btn cookie-btn-secondary">Rechazar</button>
+            <button type="button" id="cookie-accept" class="cookie-btn cookie-btn-primary">Aceptar</button>
+        </div>
+    </div>
 
     <script id="mailchimp-config">
         window.MAILCHIMP_CONFIG = {"formActionHost":"outlook.us17.list-manage.com","userId":"9f3cbcb9ef77d222cb82310b6","audienceId":"f49966ebe5"};
@@ -613,6 +748,23 @@
                 document.body.appendChild(script);
             });
         }
+
+        (function setupCookieBanner() {
+            const banner = document.getElementById('cookie-banner');
+            if (!banner) return;
+            const STORAGE_KEY = 'avisame-cookie-consent';
+            const stored = (function () { try { return localStorage.getItem(STORAGE_KEY); } catch (_) { return null; } })();
+            if (!stored) banner.hidden = false;
+
+            function record(value) {
+                try { localStorage.setItem(STORAGE_KEY, value); } catch (_) {}
+                banner.hidden = true;
+            }
+            const acceptBtn = document.getElementById('cookie-accept');
+            const rejectBtn = document.getElementById('cookie-reject');
+            if (acceptBtn) acceptBtn.addEventListener('click', function () { record('accepted'); });
+            if (rejectBtn) rejectBtn.addEventListener('click', function () { record('rejected'); });
+        })();
 
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
